@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html data-theme="dark">
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <title>EcoVision - Dashboard</title>
+</head>
+<body>
+    <div class="nav">
+        <div style="font-weight:bold; color:var(--primary)">✨ ECOVISION</div>
+        <div>
+            <button onclick="toggleTheme()" class="btn-girly" id="theme-btn">☀️ Mode Jour</button>
+            <a href="/logout" style="color:white; margin-left:20px;">Quitter</a>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="glass-card">
+            <h3><i data-lucide="map-pin"></i> Signaler une zone</h3>
+            <form action="/ajouter" method="post">
+                <select name="zone" id="z-sel" onchange="upd()">
+                    <option value="">Choisir Arrondissement...</option>
+                    {% for z in zones.keys() %}<option value="{{z}}">{{z}}</option>{% endfor %}
+                </select>
+                <select name="quartier" id="q-sel"><option>Quartier...</option></select>
+                <select name="type_dechet">
+                    <option value="Plastiques">Plastiques</option>
+                    <option value="Ménagers">Ménagers</option>
+                    <option value="Médicaux">Médicaux</option>
+                </select>
+                <select name="urgence">
+                    <option value="Faible">Faible</option>
+                    <option value="Moyenne">Moyenne</option>
+                    <option value="Critique">Critique</option>
+                </select>
+                <button type="submit" class="btn-girly" style="width:100%">Envoyer</button>
+            </form>
+        </div>
+
+        <div class="glass-card"><h3>Analyse des types</h3><canvas id="cType"></canvas></div>
+        <div class="glass-card"><h3>Activité par Zone</h3><canvas id="cZone"></canvas></div>
+        <div class="glass-card"><h3>Niveaux d'urgence</h3><canvas id="cUrgence"></canvas></div>
+    </div>
+
+    <div class="glass-card" style="margin: 30px;">
+        <h3>📋 Vos derniers signalements personnels</h3>
+        <table width="100%" style="text-align:left;">
+            <tr><th>Zone</th><th>Quartier</th><th>Type</th><th>Urgence</th></tr>
+            {% for r in user_data %}
+            <tr><td>{{r.zone}}</td><td>{{r.quartier}}</td><td>{{r.type_dechet}}</td><td>{{r.urgence}}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        function toggleTheme() {
+            const h = document.documentElement;
+            const b = document.getElementById('theme-btn');
+            if(h.getAttribute('data-theme') === 'dark') {
+                h.setAttribute('data-theme', 'light'); b.innerHTML = "🌙 Mode Sombre";
+            } else {
+                h.setAttribute('data-theme', 'dark'); b.innerHTML = "☀️ Mode Jour";
+            }
+        }
+
+        const zData = {{ zones | tojson }};
+        function upd() {
+            const z = document.getElementById('z-sel').value;
+            const qs = document.getElementById('q-sel');
+            qs.innerHTML = '';
+            if(z) zData[z].forEach(q => {
+                let o = document.createElement('option'); o.value=q; o.text=q; qs.add(o);
+            });
+        }
+
+        const makeChart = (id, type, labels, data, colors) => {
+            new Chart(document.getElementById(id), {
+                type: type,
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: colors }] },
+                options: { plugins: { legend: { labels: { color: '#ff007f' } } } }
+            });
+        };
+
+        makeChart('cType', 'pie', Object.keys({{stats_type|tojson}}), Object.values({{stats_type|tojson}}), ['#ff007f', '#7000ff', '#00d4ff']);
+        makeChart('cZone', 'bar', Object.keys({{stats_zone|tojson}}), Object.values({{stats_zone|tojson}}), '#7000ff');
+        makeChart('cUrgence', 'doughnut', Object.keys({{stats_urgence|tojson}}), Object.values({{stats_urgence|tojson}}), ['#00ff88', '#ffcc00', '#ff0000']);
+    </script>
+</body>
+</html>

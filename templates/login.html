@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Connexion - EcoVision</title>
+</head>
+<body>
+    <div style="height:100vh; display:flex; justify-content:center; align-items:center;">
+        <div class="glass-card" style="width:400px; text-align:center;">
+            <h1 style="color:var(--primary);">✨ Rejoignez-nous</h1>
+            <p>Créez votre compte EcoVision</p>
+            <form method="POST">
+                <input type="text" placeholder="Nom complet" required>
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" placeholder="Mot de passe" required>
+                <button type="submit" class="btn-girly" style="width:100%; margin-top:20px;">Se connecter / S'inscrire</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
